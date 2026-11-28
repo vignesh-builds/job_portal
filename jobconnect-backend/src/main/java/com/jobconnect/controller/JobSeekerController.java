@@ -71,7 +71,7 @@ public class JobSeekerController {
         JobSeekerService.ResumeDownloadData downloadData = jobSeekerService.downloadMyResume();
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_PDF)
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="" + downloadData.fileName() + """)
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + downloadData.fileName() + "\"")
             .body(downloadData.resource());
     }
 
