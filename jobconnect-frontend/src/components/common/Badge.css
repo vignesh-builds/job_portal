@@ -1,0 +1,34 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: var(--radius-full);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.badge-blue {
+  background: var(--blue-100);
+  color: var(--blue-700);
+}
+
+.badge-green {
+  background: var(--success-100);
+  color: var(--success-600);
+}
+
+.badge-amber {
+  background: var(--warning-100);
+  color: var(--warning-600);
+}
+
+.badge-red {
+  background: var(--danger-100);
+  color: var(--danger-600);
+}
+
+.badge-slate {
+  background: var(--slate-200);
+  color: var(--slate-700);
+}

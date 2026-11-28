@@ -1,0 +1,32 @@
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--white);
+  border: 1px dashed var(--slate-300);
+  border-radius: var(--radius-md);
+}
+
+.empty-state-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 0.9rem;
+  border-radius: var(--radius-full);
+  background: var(--blue-50);
+  color: var(--blue-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state h3 {
+  font-size: 1.05rem;
+  color: var(--navy-900);
+  margin-bottom: 0.35rem;
+}
+
+.empty-state p {
+  color: var(--slate-500);
+  font-size: 0.9rem;
+  max-width: 420px;
+  margin: 0 auto 1.1rem;
+}
