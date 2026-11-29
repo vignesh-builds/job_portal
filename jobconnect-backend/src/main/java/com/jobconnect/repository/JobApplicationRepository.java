@@ -1,3 +1,4 @@
+
 package com.jobconnect.repository;
 
 import com.jobconnect.entity.JobApplication;
@@ -26,7 +27,9 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         WHERE a.jobSeeker.id = :jobSeekerId
         ORDER BY a.appliedAt DESC
         """)
-    List<JobApplication> findAllByJobSeekerIdWithJob(@Param("jobSeekerId") Long jobSeekerId);
+    List<JobApplication> findAllByJobSeekerIdWithJob(
+        @Param("jobSeekerId") Long jobSeekerId
+    );
 
     @Query("""
         SELECT a FROM JobApplication a
@@ -54,19 +57,39 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
         JOIN FETCH js.user u
         WHERE a.id = :applicationId
         """)
-    Optional<JobApplication> findByIdWithFullDetails(@Param("applicationId") Long applicationId);
+    Optional<JobApplication> findByIdWithFullDetails(
+        @Param("applicationId") Long applicationId
+    );
 
     long countByJobSeekerId(Long jobSeekerId);
 
-    long countByJobSeekerIdAndStatus(Long jobSeekerId, ApplicationStatus status);
+    long countByJobSeekerIdAndStatus(
+        Long jobSeekerId,
+        ApplicationStatus status
+    );
 
     long countByJobRecruiterId(Long recruiterId);
 
-    long countByJobRecruiterIdAndStatus(Long recruiterId, ApplicationStatus status);
+    long countByJobRecruiterIdAndStatus(
+        Long recruiterId,
+        ApplicationStatus status
+    );
 
     long countByJobId(Long jobId);
 
     long countByStatus(ApplicationStatus status);
 
-    List<JobApplication> findTop5ByJobRecruiterIdOrderByAppliedAtDesc(Long recruiterId);
+    @Query("""
+        SELECT a.job.id, COUNT(a)
+        FROM JobApplication a
+        WHERE a.job.id IN :jobIds
+        GROUP BY a.job.id
+        """)
+    List<Object[]> countApplicationsByJobIds(
+        @Param("jobIds") List<Long> jobIds
+    );
+
+    List<JobApplication> findTop5ByJobRecruiterIdOrderByAppliedAtDesc(
+        Long recruiterId
+    );
 }
