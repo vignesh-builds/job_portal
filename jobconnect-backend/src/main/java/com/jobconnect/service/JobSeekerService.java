@@ -77,13 +77,22 @@ public class JobSeekerService {
     }
 
     @Transactional
-    public JobSeekerProfileResponse uploadProfilePhoto(MultipartFile file) {
-        JobSeekerProfile profile = getCurrentSeekerProfileWithDetails();
-        String storedName = fileStorageService.storeImage(file, false);
-        profile.setProfilePhotoUrl("/uploads/avatars/" + storedName);
-        profile.recalculateCompletionPercentage();
-        return jobSeekerMapper.toProfileResponse(profileRepository.save(profile));
-    }
+public JobSeekerProfileResponse uploadProfilePhoto(MultipartFile file) {
+    JobSeekerProfile profile = getCurrentSeekerProfileWithDetails();
+
+    String storedName = fileStorageService.storeImage(file, false);
+
+    String imageUrl = fileStorageService.getPublicFileUrl(
+        "avatars/" + storedName
+    );
+
+    profile.setProfilePhotoUrl(imageUrl);
+    profile.recalculateCompletionPercentage();
+
+    return jobSeekerMapper.toProfileResponse(
+        profileRepository.save(profile)
+    );
+}
 
     @Transactional
     public ResumeResponse uploadOrReplaceResume(MultipartFile file) {
