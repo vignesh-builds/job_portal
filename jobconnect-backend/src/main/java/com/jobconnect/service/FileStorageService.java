@@ -195,6 +195,14 @@ public class FileStorageService {
         }
     }
 
+    public String getPublicFileUrl(String objectPath) {
+    return storageConfig.getSupabaseUrl()
+        + "/storage/v1/object/public/"
+        + storageConfig.getBucketFiles()
+        + "/"
+        + objectPath;
+}
+
     private void validateNotEmpty(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new FileStorageException(
