@@ -11,7 +11,10 @@ import './AuthPages.css';
 export default function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
 
-  const [token, setToken] = useState(searchParams.get('token') || '');
+  // Token is automatically extracted from the email link.
+  // It is never displayed in the UI.
+  const token = searchParams.get('token') || '';
+
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -21,6 +24,11 @@ export default function ResetPasswordPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!token) {
+      toast.error('Invalid or missing reset token. Please request a new link.');
+      return;
+    }
 
     if (newPassword !== confirmPassword) {
       toast.error('Passwords do not match');
@@ -38,7 +46,7 @@ export default function ResetPasswordPage() {
         confirmPassword,
       });
 
-      toast.success(res.message);
+      toast.success(res.message || 'Password reset successful');
       navigate('/login');
     } catch (err) {
       toast.error(extractErrorMessage(err));
@@ -53,56 +61,57 @@ export default function ResetPasswordPage() {
         <h1 className="auth-title">Reset Password</h1>
 
         <p className="auth-subtitle">
-          Enter your reset token and choose a strong new password
+          Enter your new password to secure your account
         </p>
 
-        <form onSubmit={handleSubmit}>
+        {!token ? (
           <div className="form-group">
-            <label className="form-label">Reset Token</label>
+            <p className="form-label">
+              Invalid or missing reset link. Please request a new password
+              reset link.
+            </p>
 
-            <input
-              required
-              className="form-input"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Enter reset token"
-            />
+            <Link to="/forgot-password" className="btn btn-primary">
+              Request New Reset Link
+            </Link>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label className="form-label">New Password</label>
 
-          <div className="form-group">
-            <label className="form-label">New Password</label>
+              <PasswordInput
+                required
+                className="form-input"
+                placeholder="Enter new password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </div>
 
-            <PasswordInput
-              required
-              className="form-input"
-              placeholder="Enter new password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-            />
-          </div>
+            <div className="form-group">
+              <label className="form-label">Confirm Password</label>
 
-          <div className="form-group">
-            <label className="form-label">Confirm Password</label>
+              <PasswordInput
+                required
+                className="form-input"
+                placeholder="Confirm new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
 
-            <PasswordInput
-              required
-              className="form-input"
-              placeholder="Confirm new password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
-          </div>
-
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%' }}
-            disabled={submitting}
-          >
-            <KeyRound size={16} />
-            {submitting ? 'Updating...' : 'Reset Password'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              disabled={submitting}
+            >
+              <KeyRound size={16} />
+              {submitting ? 'Updating...' : 'Reset Password'}
+            </button>
+          </form>
+        )}
 
         <p className="auth-footer-text">
           <Link to="/login">Return to Login</Link>
