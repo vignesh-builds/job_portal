@@ -19,6 +19,10 @@ import java.io.InputStream;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpMethod;
+import java.util.List;
+import java.util.Map;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -167,33 +171,48 @@ public class FileStorageService {
         }
     }
 
-    public void deleteResumeFile(String storedFileName) {
-        if (storedFileName == null || storedFileName.isBlank()) {
-            return;
-        }
+    
+public void deleteResumeFile(String storedFileName) {
 
-        if (storedFileName.contains("/")
+    if (storedFileName == null || storedFileName.isBlank()) {
+        return;
+    }
+
+    if (storedFileName.contains("/")
             || storedFileName.contains("\\")
             || storedFileName.contains("..")) {
-            throw new FileStorageException("Invalid resume file name");
-        }
-
-        try {
-            createStorageClient()
-                .delete()
-                .uri("/object/{bucket}/{fileName}",
-                    storageConfig.getBucketResumes(),
-                    storedFileName)
-                .retrieve()
-                .toBodilessEntity();
-
-        } catch (Exception ex) {
-            log.error("Supabase resume deletion failed: {}", ex.getMessage());
-            throw new FileStorageException(
-                "Failed to delete resume from cloud storage", ex
-            );
-        }
+        throw new FileStorageException("Invalid resume file name");
     }
+
+    try {
+        createStorageClient()
+            .method(HttpMethod.DELETE)
+            .uri("/object/{bucket}",
+                storageConfig.getBucketResumes())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(Map.of("prefixes", List.of(storedFileName)))
+            .retrieve()
+            .toBodilessEntity();
+
+        log.info("Resume successfully deleted from Supabase: {}",
+            storedFileName);
+
+    } catch (Exception ex) {
+
+        log.error(
+            "Supabase resume deletion failed. File: {}. Error: {}",
+            storedFileName,
+            ex.getMessage(),
+            ex
+        );
+
+        throw new FileStorageException(
+            "Failed to delete resume from cloud storage",
+            ex
+        );
+    }
+}
+
 
     public String getPublicFileUrl(String objectPath) {
     return storageConfig.getSupabaseUrl()
