@@ -70,15 +70,27 @@ public class RecruiterService {
         return recruiterMapper.toProfileResponse(saved, activeJobs);
     }
 
-    @Transactional
-    public RecruiterProfileResponse uploadCompanyLogo(MultipartFile file) {
-        RecruiterProfile recruiter = getCurrentRecruiter();
-        String storedFileName = fileStorageService.storeImage(file, true);
-        recruiter.setCompanyLogoUrl("/uploads/logos/" + storedFileName);
-        RecruiterProfile saved = recruiterProfileRepository.save(recruiter);
-        long activeJobs = jobRepository.countByRecruiterIdAndStatus(saved.getId(), JobStatus.ACTIVE);
-        return recruiterMapper.toProfileResponse(saved, activeJobs);
-    }
+    
+@Transactional
+public RecruiterProfileResponse uploadCompanyLogo(MultipartFile file) {
+    RecruiterProfile recruiter = getCurrentRecruiter();
+
+    String storedFileName = fileStorageService.storeImage(file, true);
+
+    String logoUrl = fileStorageService.getPublicFileUrl(
+        "logos/" + storedFileName
+    );
+
+    recruiter.setCompanyLogoUrl(logoUrl);
+
+    RecruiterProfile saved = recruiterProfileRepository.save(recruiter);
+    long activeJobs = jobRepository.countByRecruiterIdAndStatus(
+        saved.getId(), JobStatus.ACTIVE
+    );
+
+    return recruiterMapper.toProfileResponse(saved, activeJobs);
+}
+
 
     @Transactional
     public JobResponse createJob(JobRequest request) {
