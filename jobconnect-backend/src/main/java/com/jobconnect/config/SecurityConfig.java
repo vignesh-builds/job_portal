@@ -48,6 +48,7 @@ public class SecurityConfig {
                 .accessDeniedHandler(accessDeniedHandler)
             )
             .authorizeHttpRequests(auth -> auth
+
                 // Public Authentication Endpoints
                 .requestMatchers(
                     "/api/auth/register",
@@ -59,9 +60,6 @@ public class SecurityConfig {
                 // Public Job Listings, Companies & Platform Stats
                 .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
-
-                // Public Static Uploaded Logos / Avatars (Resumes are secured via Job Seeker / Recruiter APIs)
-                .requestMatchers(HttpMethod.GET, "/uploads/logos/**", "/uploads/avatars/**").permitAll()
 
                 // Swagger / OpenAPI Documentation
                 .requestMatchers(
@@ -78,7 +76,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/admin/**")
                     .hasRole("ADMIN")
 
-                // Authenticated Shared Endpoints (/api/auth/me, /api/notifications/**)
+                // Authenticated Shared Endpoints
                 .requestMatchers("/api/auth/me", "/api/notifications/**").authenticated()
 
                 // Require authentication for everything else
